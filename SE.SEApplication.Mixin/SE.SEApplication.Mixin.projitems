@@ -9,6 +9,12 @@
     <Import_RootNamespace>IngameScript</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)Class1.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\Interfaces\ISEApplication.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\Interfaces\IServiceCollection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\Interfaces\IServiceProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\Services\SEApplication.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\Services\SEApplicationBuilder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\Services\ServiceCollection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\Services\ServiceProvider.cs" />
   </ItemGroup>
 </Project>

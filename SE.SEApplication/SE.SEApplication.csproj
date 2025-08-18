@@ -23,4 +23,5 @@
     <AdditionalFiles Include="Instructions.readme" />
     <AdditionalFiles Include="thumb.png" />
   </ItemGroup>
+  <Import Project="..\SE.SEApplication.Mixin\SE.SEApplication.Mixin.projitems" Label="Shared" />
 </Project>
