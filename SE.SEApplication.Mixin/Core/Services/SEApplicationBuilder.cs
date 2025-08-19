@@ -10,11 +10,21 @@ namespace IngameScript
         private readonly Program _program;
         private readonly List<Action<SEApplication>> _appActions = new List<Action<SEApplication>>();
 
+        private readonly List<Action<IServiceCollection>> _configureServicesActions = new List<Action<IServiceCollection>>();
+        private readonly List<Action<IServiceProvider>> _afterServicesConfiguredActions = new List<Action<IServiceProvider>>();
+
+
         internal SEApplicationBuilder(Program program)
         {
             _program = program;
             Services = new ServiceCollection();
             Services.AddSingleton(program);
+        }
+
+        public SEApplicationBuilder OnServicesConfigured(Action<IServiceProvider> action)
+        {
+            _afterServicesConfiguredActions.Add(action);
+            return this;
         }
 
         public SEApplicationBuilder OnMainStart(Action<string, UpdateType, IServiceProvider> action)
@@ -47,12 +57,6 @@ namespace IngameScript
             return this;
         }
 
-        public SEApplicationBuilder OnIGCMessage(Action<IServiceProvider> action)
-        {
-            _appActions.Add(app => app.OnIGCMessageReceived += (msg) => action(app.Services));
-            return this;
-        }
-
         public SEApplicationBuilder OnTerminalAction(Action<string, UpdateType, IServiceProvider> action)
         {
             _appActions.Add(app => app.OnTerminalAction += (arg, update) => action(arg, update, app.Services));
@@ -61,8 +65,15 @@ namespace IngameScript
 
         public ISEApplication Build()
         {
-            var serviceProvider = ((ServiceCollection)Services).BuildServiceProvider();
-            var app = new SEApplication(serviceProvider, _program);
+            var tempServiceProvider = ((ServiceCollection)Services).BuildServiceProvider();
+
+            foreach (var action in _afterServicesConfiguredActions)
+            {
+                action(tempServiceProvider);
+            }
+
+            var finalServiceProvider = ((ServiceCollection)Services).BuildServiceProvider();
+            var app = new SEApplication(finalServiceProvider, _program);
 
             foreach (var action in _appActions)
             {
