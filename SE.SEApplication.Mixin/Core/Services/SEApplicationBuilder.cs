@@ -21,7 +21,7 @@ namespace IngameScript
             Services.AddSingleton(program);
         }
 
-        public SEApplicationBuilder OnServicesConfigured(Action<IServiceProvider> action)
+        public SEApplicationBuilder OnBuildEnd(Action<IServiceProvider> action)
         {
             _afterServicesConfiguredActions.Add(action);
             return this;
@@ -78,6 +78,11 @@ namespace IngameScript
             foreach (var action in _appActions)
             {
                 action(app);
+            }
+
+            foreach (var action in _afterServicesConfiguredActions)
+            {
+                action(app.Services);
             }
 
             return app;
