@@ -2,6 +2,6 @@
 {
     public partial interface IMyAppProvider
     {
-        IIGCProvider IGC { get; }
+        //IIGCProvider IGC { get; }
     }
 }

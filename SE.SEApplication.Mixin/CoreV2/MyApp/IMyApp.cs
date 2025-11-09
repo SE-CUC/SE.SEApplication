@@ -7,9 +7,9 @@ namespace IngameScript
 {     
     public interface IMyApp
     {
-        IMyAppProvider MyApp { get; }
+        IMyAppProvider MyApplication { get; }
 
-        IServiceProvider Services { get; }
+        IServiceProviderV2 Services { get; }
 
         void Run(string argument, UpdateType updateSource);
 

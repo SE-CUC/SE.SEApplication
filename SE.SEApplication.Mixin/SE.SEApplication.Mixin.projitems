@@ -9,15 +9,46 @@
     <Import_RootNamespace>IngameScript</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Commands\Command.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Commands\CommandProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Commands\ICommand.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Commands\ICommandProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Configuration\ConfigExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Configuration\ConfigProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Configuration\ConfigSection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Configuration\IConfig.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Configuration\IConfigProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Core\LoggingManager.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Core\LogProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Enums\LogLevel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Extensions\LoggingExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Events\Extensions\EventExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Interfaces\ILoggingConfigProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Interfaces\ILoggingManager.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Interfaces\ILoggingTrigger.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Interfaces\ILogOutput.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Interfaces\ILogProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\LoggingConfigProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Models\MyLoggingConfig.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\DI\IServiceCollectionV2.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CoreV2\DI\IServiceProviderV2.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\DI\ServiceCollectionV2.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\DI\ServiceProviderV2.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Events\EventProvider.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Events\IEventProvider.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CoreV2\IGC\IIGCProvider.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\ILogProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Outputs\EchoOutput.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Outputs\SurfaceOutput.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Triggers\CommandFlushTrigger.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Triggers\ImmediateFlushTrigger.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Logging\Triggers\TimedFlushTrigger.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CoreV2\MyApp\IMyApp.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CoreV2\MyApp\IMyAppProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\MyApp\MyApp.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\MyApp\MyAppBuilder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\MyApp\MyAppProvider.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Scheduling\ISchedulerProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CoreV2\Scheduling\SchedulerProvider.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Core\Interfaces\ISEApplication.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Core\Interfaces\IServiceCollection.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Core\Interfaces\IServiceProvider.cs" />
