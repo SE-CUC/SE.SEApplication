@@ -31,6 +31,7 @@ namespace IngameScript
             _logProvider?.Debug($"Run invoked. Argument: '{argument}', Source: {updateSource}");
             try
             {
+                _eventProvider.TriggerMainStart(argument, updateSource);
                 _eventProvider.TriggerMain(argument, updateSource); // Corrected method call
             }
             catch (Exception e)
@@ -42,6 +43,7 @@ namespace IngameScript
             }
             finally
             {
+                _eventProvider.TriggerMainEnd(argument, updateSource);
                 _logProvider?.Debug("Run execution finished.");
                 _loggingManager.Flush(); // Flush logs at the end of Main
             }

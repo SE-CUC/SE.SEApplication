@@ -30,7 +30,7 @@ namespace IngameScript
         {
             // Register logging configuration
             builder.Services.AddConfig<MyLoggingConfig>(MyLoggingConfig.SectionName, (configProvider, sectionName) => {
-                var config = new MyLogging.Models.MyLoggingConfig();
+                var config = new MyLoggingConfig();
                 config.Load(configProvider);
                 return config;
             });
