@@ -6,9 +6,9 @@ namespace IngameScript
 {
     public class MyAppBuilder : IMyAppBuilder
     {
-        public static MyAppBuilder Create(Program program)
+        public static MyAppBuilder Create(Program program, AutoConfigFeatures features = AutoConfigFeatures.All)
         {
-            return new MyAppBuilder(program);
+            return new MyAppBuilder(program, features);
         }
 
         public IServiceCollectionV2 Services { get; }
@@ -19,7 +19,7 @@ namespace IngameScript
 
         private readonly List<Action<IServiceProviderV2>> _onRunActions = new List<Action<IServiceProviderV2>>();
 
-        public MyAppBuilder(Program program)
+        public MyAppBuilder(Program program, AutoConfigFeatures features = AutoConfigFeatures.All)
         {
             _program = program;
             Services = new ServiceCollectionV2();
@@ -30,6 +30,16 @@ namespace IngameScript
             Services.AddSingleton<IConfigProvider>(provider => new ConfigProvider(_program));
             Services.AddSingleton<ICommandProvider>(provider => new CommandProvider(provider.GetService<ILogProvider>()));
             Services.AddSingleton<ISchedulerProviderV2>(provider => new SchedulerProviderV2(provider.GetService<ISchedulerService>()));
+
+            if ((features & AutoConfigFeatures.Logging) != 0)
+            {
+                this.UseConfiguredLogging();
+            }
+
+            if ((features & AutoConfigFeatures.Scheduler) != 0)
+            {
+                this.UseTaskScheduler();
+            }
         }
         public IMyAppBuilder OnBuild(Action<IServiceProviderV2> action)
         {

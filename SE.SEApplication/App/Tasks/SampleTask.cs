@@ -36,23 +36,40 @@ namespace IngameScript
                 log.Info($"Scheduled task running. Count: {++_count}");
                 log.Debug("This is a debug message from the scheduled task.");
             }
-            Status = TaskStatus.Stopped;
+            // Status is set by Stop() or when the task completes naturally.
+            // If the loop finishes without being stopped, it's completed.
+            if (!_isStopped)
+            {
+                Status = TaskStatus.Completed;
+            }
             Done?.Invoke(this);
         }
 
         public void Stop()
         {
             _isStopped = true;
+            Status = TaskStatus.Stopped;
         }
 
         public void Reset()
         {
-            
+            _isStopped = false;
+            _count = 0;
+            Status = TaskStatus.Pending;
+            Exception = null;
         }
 
         public void SetFaulted(Exception ex)
         {
             Status = TaskStatus.Faulted;
+            Exception = ex;
+            Done?.Invoke(this);
+        }
+
+        public void SetCompleted()
+        {
+            Status = TaskStatus.Completed;
+            Done?.Invoke(this);
         }
     }
 }

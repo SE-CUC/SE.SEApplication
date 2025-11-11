@@ -16,5 +16,6 @@ namespace IngameScript
         void Stop();
         void Reset();
         void SetFaulted(Exception ex);
+        void SetCompleted();
     }
 }

@@ -35,12 +35,10 @@ namespace IngameScript
         public IEnumerator Run()
         {
             Status = TaskStatus.Running;
-            while (_coroutine.MoveNext())
-            {
-                yield return _coroutine.Current;
-            }
-            Status = TaskStatus.Completed;
-            Done?.Invoke(this);
+
+            // This is the key change: we yield the result of the inner coroutine's MoveNext.
+            // This prevents the stack overflow by not creating a deep call chain within one tick.
+            yield return _coroutine;
         }
 
         public void Stop()
@@ -66,6 +64,12 @@ namespace IngameScript
         {
             Status = TaskStatus.Faulted;
             Exception = ex;
+        }
+
+        public void SetCompleted()
+        {
+            Status = TaskStatus.Completed;
+            Done?.Invoke(this);
         }
     }
 }

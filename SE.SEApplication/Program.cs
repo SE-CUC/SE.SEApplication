@@ -17,9 +17,6 @@ namespace IngameScript
         {
             var builder = MyAppBuilder.Create(this);
 
-            builder.UseConfiguredLogging();
-            builder.UseTaskScheduler();
-
             builder.OnBuild(provider =>
             {
                 var log = provider.GetService<ILogProvider>();

@@ -7,8 +7,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SE.SEApplication", "SE.SEAp
 EndProject
 Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "SE.SEApplication.Mixin", "SE.SEApplication.Mixin\SE.SEApplication.Mixin.shproj", "{8A3CDCC5-4B55-4D87-A415-698A0E1FF06F}"
 EndProject
-Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "SE.TaskScheduler.Mixin", "..\SE.TaskScheduler\SE.TaskScheduler.Mixin\SE.TaskScheduler.Mixin.shproj", "{C9F803B2-632B-462B-BC89-4FD851CEDB39}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -28,7 +26,6 @@ Global
 	EndGlobalSection
 	GlobalSection(SharedMSBuildProjectFiles) = preSolution
 		SE.SEApplication.Mixin\SE.SEApplication.Mixin.projitems*{8a3cdcc5-4b55-4d87-a415-698a0e1ff06f}*SharedItemsImports = 13
-		..\SE.TaskScheduler\SE.TaskScheduler.Mixin\SE.TaskScheduler.Mixin.projitems*{c9f803b2-632b-462b-bc89-4fd851cedb39}*SharedItemsImports = 13
 		SE.SEApplication.Mixin\SE.SEApplication.Mixin.projitems*{fd98dccb-95be-443d-964a-07ca00238fc6}*SharedItemsImports = 5
 	EndGlobalSection
 EndGlobal

@@ -26,7 +26,7 @@ namespace IngameScript
             if (GetTask(task.Id) != null)
             {
                 _log.Error($"Failed to add task. Task with ID {task.Id} already exists.");
-                return -1; // Indicate failure
+                return -1; 
             }
 
             if (task.Priority == TaskPriority.Immediate)
@@ -70,9 +70,8 @@ namespace IngameScript
                 return false;
             }
 
-            taskToRemove.Stop(); // Signal the task to stop
+            taskToRemove.Stop(); 
 
-            // Remove from internal collections
             if (_sequentialTasks.Remove(taskToRemove))
             {
                 _log.Info($"Sequential task ID: {taskId} removed.");
@@ -89,7 +88,7 @@ namespace IngameScript
                 return true;
             }
 
-            return false; // Should not happen if GetTask(taskId) found it
+            return false;
         }
 
         public bool IsTaskRunning(long taskId)
@@ -177,30 +176,41 @@ namespace IngameScript
             foreach (var kvp in _repetitiveTasks)
             {
                 var task = kvp.Value;
-                ProcessTask(task);
-
-                // Repetitive tasks are not removed automatically unless explicitly stopped.
+                ProcessTask(task);              
             }
         }
 
         private void ProcessTask(ITask task)
         {
-            if (task.Status == TaskStatus.Stopped || task.Status == TaskStatus.Faulted || task.Status == TaskStatus.Completed)
+            if (task.Type != TaskType.Repeating && (task.Status == TaskStatus.Stopped || task.Status == TaskStatus.Faulted || task.Status == TaskStatus.Completed))
             {
-                return; // Task already finished or stopped
+                return; 
             }
 
-            // If a repetitive task is stopped, it should be removed.
-            if (task.Type == TaskType.Repeating && task.Status == TaskStatus.Stopped)
+            if (task.Type == TaskType.Repeating)
             {
-                _repetitiveTasks.Remove(task.Id);
-                _log.Debug($"Repetitive task ID: {task.Id} stopped and removed.");
-                return;
+                if (task.Status == TaskStatus.Stopped)
+                {
+                    return;
+                }
+                if (task.Status == TaskStatus.Completed || task.Status == TaskStatus.Faulted)
+                {
+                    (task as MyTask)?.Reset();
+                }
             }
+
             try
             {
                 var enumerator = task.Run();
-                enumerator.MoveNext();
+                if (!enumerator.MoveNext())
+                {
+                    // If MoveNext is false, the task has completed its work for this cycle or finished entirely.
+                    // For non-repeating tasks, this means they are done.
+                    if (task.Status != TaskStatus.Faulted && task.Status != TaskStatus.Stopped)
+                    {
+                        (task as MyTask)?.SetCompleted(); // A new method to finalize the state
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -208,6 +218,7 @@ namespace IngameScript
                 (task as MyTask)?.SetFaulted(ex);
             }
         }
+
 
         public void Clear()
         {
