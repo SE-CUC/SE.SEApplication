@@ -22,6 +22,9 @@ namespace IngameScript
 
             // Configure logging from CustomData using the new extension method
             builder.UseConfiguredLogging();
+            
+            // 2. Add Scheduling
+            builder.UseTaskScheduler();
 
             // 3. Add Commands
             builder.OnBuild(provider =>
@@ -37,11 +40,7 @@ namespace IngameScript
                 commandProvider.AddCommand(new StatusCommand(log, provider.GetService<IConfig<MyLoggingConfig>>()));
                 log.Info("Registered command: 'status'");
 
-                // Register command via lambda
-                commandProvider.AddCommand("trigger-error", "Triggers a sample error event.", (args) =>
-                {
-                    eventProvider.TriggerError(new Exception("This is a simulated error triggered by command."));
-                });
+                commandProvider.AddCommand(new TriggerErrorCommand(eventProvider));
                 log.Info("Registered command: 'trigger-error'");
             });
 
@@ -63,20 +62,18 @@ namespace IngameScript
                     }
                 });
 
-                eventProvider.OnMain((arg, type, sp) => sp.GetService<ILogProvider>().Debug($"Event: OnMain triggered. Arg: {arg}, Type: {type}"));
+                eventProvider.OnMain((arg, type, sp) =>
+                {
+                    sp.GetService<ILogProvider>().Debug($"Event: OnMain triggered. Arg: {arg}, Type: {type}");
+                    sp.GetService<ISchedulerService>().Run();
+                });
                 eventProvider.OnSave(sp => sp.GetService<ILogProvider>().Info("Event: OnSave triggered."));
                 eventProvider.OnError((ex, sp) => sp.GetService<ILogProvider>().Error($"Event: OnError triggered. Exception: {ex.Message}"));
                 log.Info("Registered event handlers for OnMainStart, OnMain, OnSave, OnError.");
             });
 
-            // 5. Add Scheduling
-            builder.OnBuild(provider =>
-            {
-                var log = provider.GetService<ILogProvider>();
-                var scheduler = provider.GetService<ISchedulerProvider>();
-                scheduler.AddTask(SampleScheduledTask(provider));
-                log.Info("Added a sample scheduled task.");
-            });
+            // 5. Add a sample task
+            SampleTaskRegistrar.RegisterSampleTasks(builder);
 
             // 6. IGC Placeholder (No implementation yet)
             // builder.OnBuild(provider =>
@@ -102,19 +99,6 @@ namespace IngameScript
         public void Main(string argument, UpdateType updateSource)
         {
             _app.Run(argument, updateSource);
-        }
-
-        // Sample scheduled task
-        private IEnumerator SampleScheduledTask(IServiceProviderV2 provider)
-        {
-            int count = 0;
-            while (true)
-            {
-                yield return TimeSpan.FromSeconds(5); // Run every 5 seconds
-                var log = provider.GetService<ILogProvider>();
-                log.Info($"Scheduled task running. Count: {++count}");
-                log.Debug("This is a debug message from the scheduled task.");
-            }
         }
     }
 }

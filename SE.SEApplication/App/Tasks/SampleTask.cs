@@ -3,24 +3,46 @@ using System.Collections;
 
 namespace IngameScript
 {
-    public class SampleTask
+    public class SampleTask : ITask
     {
-        private readonly ILogProvider _log;
+        private static long _nextId = 0;
+        public long Id { get; }
+        public string Name => "Sample Task";
+        public TaskPriority Priority => TaskPriority.Normal;
+        public TaskType Type => TaskType.Repeating;
+        public TaskStatus Status { get; private set; }
+        public Exception Exception { get; private set; }
 
-        public SampleTask(ILogProvider log)
+        private readonly IServiceProviderV2 _provider;
+        private int _count = 0;
+        private bool _isStopped = false;
+
+        public event Action<ITask> Done;
+
+        public SampleTask(IServiceProviderV2 provider)
         {
-            _log = log;
+            Id = ++_nextId;
+            Status = TaskStatus.Pending;
+            _provider = provider;
         }
 
         public IEnumerator Run()
         {
-            int count = 0;
-            while (true)
+            Status = TaskStatus.Running;
+            while (!_isStopped)
             {
-                yield return TimeSpan.FromSeconds(5);
-                _log.Info($"Scheduled task running. Count: {++count}");
-                _log.Debug("This is a debug message from the scheduled task.");
+                yield return TaskSchedulerExtensions.Wait(300); // 5 seconds
+                var log = _provider.GetService<ILogProvider>();
+                log.Info($"Scheduled task running. Count: {++_count}");
+                log.Debug("This is a debug message from the scheduled task.");
             }
+            Status = TaskStatus.Stopped;
+            Done?.Invoke(this);
+        }
+
+        public void Stop()
+        {
+            _isStopped = true;
         }
     }
 }
