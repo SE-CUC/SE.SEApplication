@@ -18,7 +18,7 @@ namespace IngameScript
                     provider.GetService<ILoggingManager>(),
                     provider.GetService<ILoggingConfigProvider>(),
                     provider.GetService<Program>(),
-                    provider.GetService<ISchedulerProvider>(),
+                    provider.GetService<ISchedulerProviderV2>(),
                     provider.GetService<ICommandProvider>()
                 );
             });

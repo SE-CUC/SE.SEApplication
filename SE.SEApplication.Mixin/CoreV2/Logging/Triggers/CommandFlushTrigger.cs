@@ -14,7 +14,7 @@ namespace IngameScript
             _commandName = commandName;
         }
 
-        public void Attach(ILoggingManager manager, ISchedulerProvider scheduler, ICommandProvider commands)
+        public void Attach(ILoggingManager manager, ISchedulerProviderV2 scheduler, ICommandProvider commands)
         {
             _loggingManager = manager;
             _commandProvider = commands;

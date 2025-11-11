@@ -12,7 +12,7 @@ namespace IngameScript
         /// to the service collection.
         /// </summary>
         void AddSingleton<TService>(TService implementationInstance);
-        
+
         /// <summary>
         /// Adds a singleton service of the type specified in <typeparamref name="TService"/> with a factory
         /// specified in <paramref name="factory"/> to the service collection.

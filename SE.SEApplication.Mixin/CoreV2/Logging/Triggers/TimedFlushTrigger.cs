@@ -7,27 +7,28 @@ namespace IngameScript
     {
         private readonly TimeSpan _interval;
         private ILoggingManager _loggingManager;
-        private ISchedulerProvider _scheduler;
+        private ISchedulerProviderV2 _scheduler;
         private IEnumerator _scheduledTask;
+        private long _taskId = -1;
 
         public TimedFlushTrigger(TimeSpan interval)
         {
             _interval = interval;
         }
 
-        public void Attach(ILoggingManager manager, ISchedulerProvider scheduler, ICommandProvider commands)
+        public void Attach(ILoggingManager manager, ISchedulerProviderV2 scheduler, ICommandProvider commands)
         {
             _loggingManager = manager;
             _scheduler = scheduler;
             _scheduledTask = FlushTask();
-            _scheduler.AddTask(_scheduledTask);
+            _taskId = _scheduler.GetScheduler().AddTask(nameof(TimedFlushTrigger),_scheduledTask);
         }
 
         public void Detach()
         {
-            if (_scheduler != null && _scheduledTask != null)
+            if (_scheduler != null && _scheduledTask != null && _taskId > 0)
             {
-                _scheduler.RemoveTask(_scheduledTask);
+                _scheduler.GetScheduler().RemoveTask(_taskId);
             }
             _loggingManager = null;
             _scheduler = null;

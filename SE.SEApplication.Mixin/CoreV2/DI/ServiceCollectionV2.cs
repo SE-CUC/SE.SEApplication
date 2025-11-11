@@ -17,6 +17,11 @@ namespace IngameScript
             _serviceFactories[typeof(TService)] = provider => factory(provider);
         }
 
+        public void AddSingleton<T, K>(K implementationInstance)
+        {
+            _serviceFactories[typeof(T)] = provider => implementationInstance;
+        }
+
         public IServiceProviderV2 BuildServiceProvider()
         {
             return new ServiceProviderV2(_serviceFactories);

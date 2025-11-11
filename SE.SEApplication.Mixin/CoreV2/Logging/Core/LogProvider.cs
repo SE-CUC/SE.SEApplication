@@ -11,13 +11,13 @@ namespace IngameScript
         private readonly ILoggingManager _loggingManager;
         private readonly ILoggingConfigProvider _loggingConfigProvider;
         private readonly Program _program;
-        private readonly ISchedulerProvider _schedulerProvider;
+        private readonly ISchedulerProviderV2 _schedulerProvider;
         private readonly ICommandProvider _commandProvider;
 
         private ILoggingTrigger _activeTrigger;
         private MyLoggingConfig _currentLoggingConfig; // To store the loaded config
 
-        public LogProvider(ILoggingManager loggingManager, ILoggingConfigProvider loggingConfigProvider, Program program, ISchedulerProvider schedulerProvider, ICommandProvider commandProvider)
+        public LogProvider(ILoggingManager loggingManager, ILoggingConfigProvider loggingConfigProvider, Program program, ISchedulerProviderV2 schedulerProvider, ICommandProvider commandProvider)
         {
             _loggingManager = loggingManager;
             _loggingConfigProvider = loggingConfigProvider;
