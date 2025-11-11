@@ -11,20 +11,20 @@ namespace IngameScript
         private readonly ILogProvider _logProvider;
         private readonly ILoggingManager _loggingManager;
         private readonly Program _program;
-        private readonly IMyAppProvider _myAppProvider; // Added for IMyApp.MyApplication
+        private readonly IMyAppProvider _myAppProvider;
 
         private readonly List<Action<IServiceProviderV2>> _onRunActions;
 
-        public IServiceProviderV2 Services => _serviceProvider; // Implemented IMyApp.Services
+        public IServiceProviderV2 Services => _serviceProvider;
 
-        public IMyAppProvider MyApplication => _myAppProvider; // Implemented IMyApp.MyApplication
+        public IMyAppProvider MyApplication => _myAppProvider;
 
         public MyApp(IServiceProviderV2 serviceProvider, ILoggingManager loggingManager, Program program, IMyAppProvider myAppProvider, List<Action<IServiceProviderV2>> onRunActions)
         {
             _serviceProvider = serviceProvider;
             _loggingManager = loggingManager;
             _program = program;
-            _myAppProvider = myAppProvider; // Assigned
+            _myAppProvider = myAppProvider;
             _eventProvider = _serviceProvider.GetService<IEventProvider>();
             _logProvider = _serviceProvider.GetService<ILogProvider>();
             _onRunActions = onRunActions;
@@ -36,7 +36,7 @@ namespace IngameScript
             try
             {
                 _eventProvider.TriggerMainStart(argument, updateSource);
-                _eventProvider.TriggerMain(argument, updateSource); // Corrected method call
+                _eventProvider.TriggerMain(argument, updateSource);
                 foreach (var action in _onRunActions)
                 {
                     action(_serviceProvider);
@@ -45,15 +45,14 @@ namespace IngameScript
             catch (Exception e)
             {
                 _logProvider?.Error(e, "An exception occurred during main execution.");
-                _eventProvider.TriggerError(e); // Corrected method call
-                // Re-throw to allow the game to handle it and display it in the PB details.
+                _eventProvider.TriggerError(e);
                 throw;
             }
             finally
             {
                 _eventProvider.TriggerMainEnd(argument, updateSource);
                 _logProvider?.Debug("Run execution finished.");
-                _loggingManager.Flush(); // Flush logs at the end of Main
+                _loggingManager.Flush();
             }
         }
 
@@ -62,12 +61,12 @@ namespace IngameScript
             _logProvider?.Info("Saving application state...");
             try
             {
-                _eventProvider.TriggerSave(); // Corrected method call
+                _eventProvider.TriggerSave();
             }
             catch (Exception e)
             {
                 _logProvider?.Error(e, "An exception occurred during save.");
-                _eventProvider.TriggerError(e); // Corrected method call
+                _eventProvider.TriggerError(e);
                 throw;
             }
             finally

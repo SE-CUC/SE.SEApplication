@@ -29,8 +29,7 @@ namespace IngameScript
 
         public MyTask(string name, IEnumerator coroutine, TaskPriority priority = TaskPriority.Normal, TaskType type = TaskType.Sequential)
             : this(name, () => coroutine, priority, type)
-        {
-        }
+        { }
 
 
         public IEnumerator Run()

@@ -26,7 +26,7 @@ namespace IngameScript
             if (GetTask(task.Id) != null)
             {
                 _log.Error($"Failed to add task. Task with ID {task.Id} already exists.");
-                return -1;
+                return -1; // Indicate failure
             }
 
             if (task.Priority == TaskPriority.Immediate)
@@ -70,8 +70,9 @@ namespace IngameScript
                 return false;
             }
 
-            taskToRemove.Stop();
+            taskToRemove.Stop(); // Signal the task to stop
 
+            // Remove from internal collections
             if (_sequentialTasks.Remove(taskToRemove))
             {
                 _log.Info($"Sequential task ID: {taskId} removed.");
@@ -88,7 +89,7 @@ namespace IngameScript
                 return true;
             }
 
-            return false;
+            return false; // Should not happen if GetTask(taskId) found it
         }
 
         public bool IsTaskRunning(long taskId)
@@ -177,28 +178,25 @@ namespace IngameScript
             {
                 var task = kvp.Value;
                 ProcessTask(task);
+
+                // Repetitive tasks are not removed automatically unless explicitly stopped.
             }
         }
 
         private void ProcessTask(ITask task)
         {
-            if (task.Type != TaskType.Repeating && (task.Status == TaskStatus.Stopped || task.Status == TaskStatus.Faulted || task.Status == TaskStatus.Completed))
+            if (task.Status == TaskStatus.Stopped || task.Status == TaskStatus.Faulted || task.Status == TaskStatus.Completed)
             {
+                return; // Task already finished or stopped
+            }
+
+            // If a repetitive task is stopped, it should be removed.
+            if (task.Type == TaskType.Repeating && task.Status == TaskStatus.Stopped)
+            {
+                _repetitiveTasks.Remove(task.Id);
+                _log.Debug($"Repetitive task ID: {task.Id} stopped and removed.");
                 return;
             }
-
-            if (task.Type == TaskType.Repeating)
-            {
-                if (task.Status == TaskStatus.Stopped)
-                {
-                    return;
-                }
-                if (task.Status == TaskStatus.Completed || task.Status == TaskStatus.Faulted)
-                {
-                    (task as MyTask)?.Reset();
-                }
-            }
-
             try
             {
                 var enumerator = task.Run();

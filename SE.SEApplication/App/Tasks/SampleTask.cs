@@ -31,7 +31,7 @@ namespace IngameScript
             Status = TaskStatus.Running;
             while (!_isStopped)
             {
-                yield return TaskSchedulerExtensions.Wait(300); // 5 seconds
+                yield return TaskSchedulerExtensions.Wait(300);
                 var log = _provider.GetService<ILogProvider>();
                 log.Info($"Scheduled task running. Count: {++_count}");
                 log.Debug("This is a debug message from the scheduled task.");

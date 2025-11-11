@@ -14,20 +14,15 @@ namespace IngameScript
                 var log = provider.GetService<ILogProvider>();
                 var scheduler = provider.GetService<ISchedulerService>();
 
-                // Add a high priority sequential task
                 scheduler.AddTask("High Priority Sequential Task", HighPrioritySequentialTaskYsync(log), TaskPriority.High, TaskType.Sequential);
 
-                // Add a normal priority sequential task
                 scheduler.AddTask("Normal Priority Sequential Task", NormalPrioritySequentialTaskYsync(log), TaskPriority.Normal, TaskType.Sequential);
 
-                // Add a parallel task
                 scheduler.AddTask("Parallel Task 1", ParallelTask(log, "Task 1"), TaskPriority.Normal, TaskType.Parallel);
                 scheduler.AddTask("Parallel Task 2", ParallelTask(log, "Task 2"), TaskPriority.Normal, TaskType.Parallel);
 
-                // Add a repetitive task
                 scheduler.AddTask("Repetitive Task", RepetitiveTask(log), TaskPriority.Normal, TaskType.Repeating);
 
-                // Add an immediate task
                 scheduler.AddTask("Immediate Task", ImmediateTask(log), TaskPriority.Immediate, TaskType.Sequential);
 
                 log.Info("Added various sample scheduled tasks.");
