@@ -15,7 +15,7 @@ namespace IngameScript
         private readonly ICommandProvider _commandProvider;
 
         private ILoggingTrigger _activeTrigger;
-        private MyLoggingConfig _currentLoggingConfig; // To store the loaded config
+        private MyLoggingConfig _currentLoggingConfig;
 
         public LogProvider(ILoggingManager loggingManager, ILoggingConfigProvider loggingConfigProvider, Program program, ISchedulerProviderV2 schedulerProvider, ICommandProvider commandProvider)
         {
@@ -28,18 +28,15 @@ namespace IngameScript
 
         public void Initialize()
         {
-            // Ensure default logger is present if no others are configured.
             if (_loggingManager.GetOutputs() == null || !Any(_loggingManager.GetOutputs()))
             {
                 _loggingManager.AddOutput(new EchoOutput(_program));
             }
 
-            // Load logging config
             MyIni ini = new MyIni();
-            _program.Me.CustomData = ini.ToString(); // Ensure CustomData is initialized for MyIni
+            _program.Me.CustomData = ini.ToString();
             _currentLoggingConfig = _loggingConfigProvider.LoadConfig(ini);
 
-            // Load log level from config, with a default
             var configuredLevel = _currentLoggingConfig.LogLevel;
             LogLevel level;
             if (!string.IsNullOrEmpty(configuredLevel) && Enum.TryParse(configuredLevel, true, out level))
@@ -52,7 +49,6 @@ namespace IngameScript
                 Info($"Logging level defaulted to '{_loggingManager.Level}'.");
             }
 
-            // Set default flush trigger if none is explicitly set
             if (_activeTrigger == null)
             {
                 SetFlushTrigger(new ImmediateFlushTrigger());
@@ -67,7 +63,7 @@ namespace IngameScript
         public void SetFlushTrigger(ILoggingTrigger trigger)
         {
             _activeTrigger?.Detach();
-            _activeTrigger?.Dispose(); // Dispose previous trigger if it's disposable
+            _activeTrigger?.Dispose();
 
             _activeTrigger = trigger;
 
@@ -106,12 +102,10 @@ namespace IngameScript
 
         public void Dispose()
         {
-            // Flush any remaining logs on disposal
             _loggingManager.Flush();
             _activeTrigger?.Dispose();
         }
 
-        // Helper to check for any elements in IEnumerable since LINQ is not available
         private bool Any(IEnumerable<ILogOutput> source)
         {
             if (source == null) return false;

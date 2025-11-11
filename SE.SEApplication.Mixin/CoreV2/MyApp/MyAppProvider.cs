@@ -9,7 +9,7 @@ namespace IngameScript
         public IEventProvider Event => _serviceProvider.GetService<IEventProvider>();
         public IConfigProvider Config => _serviceProvider.GetService<IConfigProvider>();
         public ICommandProvider Command => _serviceProvider.GetService<ICommandProvider>();
-        public ISchedulerProvider Scheduler => _serviceProvider.GetService<ISchedulerProvider>();
+        public ISchedulerProviderV2 Scheduler => _serviceProvider.GetService<ISchedulerProviderV2>();
         public ILogProvider Log => _serviceProvider.GetService<ILogProvider>();
         //public IIGCProvider IGC => _serviceProvider.GetService<IIGCProvider>();
         public IServiceProviderV2 Service => _serviceProvider;

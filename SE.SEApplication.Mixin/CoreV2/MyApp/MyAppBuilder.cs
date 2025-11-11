@@ -4,7 +4,7 @@ using Sandbox.ModAPI.Ingame;
 
 namespace IngameScript
 {
-    public class MyAppBuilder
+    public class MyAppBuilder : IMyAppBuilder
     {
         public static MyAppBuilder Create(Program program)
         {
@@ -17,6 +17,8 @@ namespace IngameScript
         private readonly List<Action<ICommandProvider>> _commandConfigurationActions = new List<Action<ICommandProvider>>();
         private readonly List<Action<IServiceProviderV2>> _onBuildActions = new List<Action<IServiceProviderV2>>();
 
+        private readonly List<Action<IServiceProviderV2>> _onRunActions = new List<Action<IServiceProviderV2>>();
+
         public MyAppBuilder(Program program)
         {
             _program = program;
@@ -28,44 +30,49 @@ namespace IngameScript
             Services.AddEvents(); // Add this line
             Services.AddSingleton<IConfigProvider>(provider => new ConfigProvider(_program));
             Services.AddSingleton<ICommandProvider>(provider => new CommandProvider(provider.GetService<ILogProvider>()));
-            Services.AddSingleton<ISchedulerProvider>(provider => new SchedulerProvider(provider.GetService<ILogProvider>()));
+            Services.AddSingleton<ISchedulerProviderV2>(provider => new SchedulerProviderV2(provider.GetService<ISchedulerService>()));
         }
-        public MyAppBuilder OnBuild(Action<IServiceProviderV2> action)
+        public IMyAppBuilder OnBuild(Action<IServiceProviderV2> action)
         {
             _onBuildActions.Add(action);
             return this;
         }
-        public MyAppBuilder OnMainStart(Action<string, UpdateType, IServiceProviderV2> action)
+        public IMyAppBuilder OnRun(Action<IServiceProviderV2> action)
+        {
+            _onRunActions.Add(action);
+            return this;
+        }
+        public IMyAppBuilder OnMainStart(Action<string, UpdateType, IServiceProviderV2> action)
         {
             _eventConfigurationActions.Add(p => p.OnMainStart(action));
             return this;
         }
-        public MyAppBuilder OnMain(Action<string, UpdateType, IServiceProviderV2> action)
+        public IMyAppBuilder OnMain(Action<string, UpdateType, IServiceProviderV2> action)
         {
             _eventConfigurationActions.Add(p => p.OnMain(action));
             return this;
         }
-        public MyAppBuilder OnMainEnd(Action<string, UpdateType, IServiceProviderV2> action)
+        public IMyAppBuilder OnMainEnd(Action<string, UpdateType, IServiceProviderV2> action)
         {
             _eventConfigurationActions.Add(p => p.OnMainEnd(action));
             return this;
         }
-        public MyAppBuilder OnSave(Action<IServiceProviderV2> action)
+        public IMyAppBuilder OnSave(Action<IServiceProviderV2> action)
         {
             _eventConfigurationActions.Add(p => p.OnSave(action));
             return this;
         }
-        public MyAppBuilder OnError(Action<Exception, IServiceProviderV2> action)
+        public IMyAppBuilder OnError(Action<Exception, IServiceProviderV2> action)
         {
             _eventConfigurationActions.Add(p => p.OnError(action));
             return this;
         }
-        public MyAppBuilder OnTerminalAction(Action<string, UpdateType, IServiceProviderV2> action)
+        public IMyAppBuilder OnTerminalAction(Action<string, UpdateType, IServiceProviderV2> action)
         {
             _eventConfigurationActions.Add(p => p.OnTerminalAction(action));
             return this;
         }
-        public MyAppBuilder AddCommand(string name, string description, Action<List<string>> action)
+        public IMyAppBuilder AddCommand(string name, string description, Action<List<string>> action)
         {
             _commandConfigurationActions.Add(p => p.AddCommand(name, description, action));
             return this;
@@ -82,7 +89,7 @@ namespace IngameScript
                 onBuildAction(serviceProvider);
             }
             var logProvider = serviceProvider.GetService<ILogProvider>();
-            var schedulerProvider = serviceProvider.GetService<ISchedulerProvider>();
+            var schedulerProvider = serviceProvider.GetService<ISchedulerProviderV2>();
             var commandProvider = serviceProvider.GetService<ICommandProvider>();
             var eventProvider = serviceProvider.GetService<IEventProvider>(); // Get the registered instance
             logProvider?.Info("Application build process started.");
@@ -105,7 +112,7 @@ namespace IngameScript
             }
             logProvider?.Debug("Command configurations applied.");
             
-            var app = new MyApp(serviceProvider, serviceProvider.GetService<ILoggingManager>(), _program, serviceProvider.GetService<IMyAppProvider>());
+            var app = new MyApp(serviceProvider, serviceProvider.GetService<ILoggingManager>(), _program, serviceProvider.GetService<IMyAppProvider>(), _onRunActions);
             logProvider?.Info("Application build complete.");
             return app;
         }

@@ -44,5 +44,15 @@ namespace IngameScript
         {
             _isStopped = true;
         }
+
+        public void Reset()
+        {
+            
+        }
+
+        public void SetFaulted(Exception ex)
+        {
+            Status = TaskStatus.Faulted;
+        }
     }
 }

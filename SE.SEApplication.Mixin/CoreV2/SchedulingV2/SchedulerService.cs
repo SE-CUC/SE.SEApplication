@@ -182,7 +182,6 @@ namespace IngameScript
 
         private void ProcessTask(ITask task)
         {
-            // For non-repeating tasks, don't process if they are done.
             if (task.Type != TaskType.Repeating && (task.Status == TaskStatus.Stopped || task.Status == TaskStatus.Faulted || task.Status == TaskStatus.Completed))
             {
                 return;

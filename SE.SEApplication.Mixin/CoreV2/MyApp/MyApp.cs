@@ -1,5 +1,6 @@
 using Sandbox.ModAPI.Ingame;
 using System;
+using System.Collections.Generic;
 
 namespace IngameScript
 {
@@ -12,11 +13,13 @@ namespace IngameScript
         private readonly Program _program;
         private readonly IMyAppProvider _myAppProvider; // Added for IMyApp.MyApplication
 
+        private readonly List<Action<IServiceProviderV2>> _onRunActions;
+
         public IServiceProviderV2 Services => _serviceProvider; // Implemented IMyApp.Services
 
         public IMyAppProvider MyApplication => _myAppProvider; // Implemented IMyApp.MyApplication
 
-        public MyApp(IServiceProviderV2 serviceProvider, ILoggingManager loggingManager, Program program, IMyAppProvider myAppProvider)
+        public MyApp(IServiceProviderV2 serviceProvider, ILoggingManager loggingManager, Program program, IMyAppProvider myAppProvider, List<Action<IServiceProviderV2>> onRunActions)
         {
             _serviceProvider = serviceProvider;
             _loggingManager = loggingManager;
@@ -24,6 +27,7 @@ namespace IngameScript
             _myAppProvider = myAppProvider; // Assigned
             _eventProvider = _serviceProvider.GetService<IEventProvider>();
             _logProvider = _serviceProvider.GetService<ILogProvider>();
+            _onRunActions = onRunActions;
         }
 
         public void Run(string argument, UpdateType updateSource) // Renamed from Main
@@ -33,6 +37,10 @@ namespace IngameScript
             {
                 _eventProvider.TriggerMainStart(argument, updateSource);
                 _eventProvider.TriggerMain(argument, updateSource); // Corrected method call
+                foreach (var action in _onRunActions)
+                {
+                    action(_serviceProvider);
+                }
             }
             catch (Exception e)
             {
